@@ -89,3 +89,9 @@ def test_sarif_export_contains_rule_and_source_location():
     finding = report["runs"][0]["results"][0]
     assert finding["ruleId"] == "PY-DYNAMIC-EVAL"
     assert finding["locations"][0]["physicalLocation"]["region"]["startLine"] == 1
+
+def test_local_ml_assessment_is_disabled_without_model_path(monkeypatch):
+    from bughunter.ml import assess_code
+
+    monkeypatch.delenv("BUGHUNTER_ML_MODEL_PATH", raising=False)
+    assert assess_code("print('hello')") is None
