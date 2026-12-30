@@ -39,5 +39,5 @@ async def explain_with_ai(finding: Finding) -> str | None:
     message = choices[0].get("message", {}) if isinstance(choices[0], dict) else {}
     content = message.get("content") if isinstance(message, dict) else None
     if not isinstance(content, str):
-        raise ValueError("AI provider returned an invalid completion.")
+        raise TypeError("AI provider returned an invalid completion.")
     return content.strip() or None
