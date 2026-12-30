@@ -6,6 +6,7 @@ import sys
 
 import uvicorn
 
+from bughunter.sarif import to_sarif
 from bughunter.scanner import scan_path
 
 SEVERITY_ORDER = {"low": 1, "medium": 2, "high": 3, "critical": 4}
@@ -16,7 +17,9 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     scan = sub.add_parser("scan", help="Scan a file or directory")
     scan.add_argument("path")
-    scan.add_argument("--json", action="store_true", help="Output JSON")
+    output = scan.add_mutually_exclusive_group()
+    output.add_argument("--json", action="store_true", help="Output JSON")
+    output.add_argument("--sarif", action="store_true", help="Output SARIF 2.1.0 for code-scanning tools")
     scan.add_argument("--max-files", type=int, default=100, help="Maximum files to inspect (1-500)")
     scan.add_argument("--fail-on", choices=["low", "medium", "high", "critical"],
                       help="Exit with status 1 when a finding at or above this severity exists")
@@ -32,7 +35,9 @@ def main():
     except (OSError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         raise SystemExit(2) from exc
-    if args.json:
+    if args.sarif:
+        print(json.dumps(to_sarif(results), indent=2))
+    elif args.json:
         print(json.dumps([r.model_dump() for r in results], indent=2))
     else:
         total = 0
