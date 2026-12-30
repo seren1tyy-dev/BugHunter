@@ -2,62 +2,96 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BugHunter AI</title>
+<meta name="theme-color" content="#090d16"><title>BugHunter AI · Security Workbench</title>
 <style>
-:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui;background:#090d16;color:#e8edf7}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#17223b 0,transparent 35%),#090d16}
-main{max-width:1050px;margin:48px auto;padding:0 22px}.top{display:flex;align-items:center;gap:14px}
-.logo{width:44px;height:44px;border-radius:13px;background:#a78bfa;color:#100d1c;display:grid;place-items:center;font-weight:900}
-h1{font-size:27px;margin:0}.sub{color:#91a0b8;margin:5px 0 28px}
-.panel{background:#111827;border:1px solid #253149;border-radius:18px;padding:20px;margin:16px 0}
-label{display:block;color:#aab8cd;font-size:13px;margin-bottom:8px}
-input,textarea{width:100%;background:#080e19;border:1px solid #34435d;border-radius:10px;color:#e8edf7;padding:12px}
-textarea{min-height:260px;resize:vertical;font:13px/1.6 ui-monospace,monospace}
-button{margin-top:13px;background:#a78bfa;color:#100d1c;border:0;border-radius:10px;padding:11px 17px;font-weight:750;cursor:pointer}
-button:disabled{opacity:.55;cursor:wait}.muted{color:#91a0b8}.finding{border:1px solid #2c3a52;border-radius:12px;padding:14px;margin:10px 0}
-.meta{font-size:12px;color:#aab8cd}.sev{font-weight:800;text-transform:uppercase;font-size:11px}
+:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;background:#080b13;color:#e8edf7}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% -10%,#30235b 0,transparent 36%),radial-gradient(ellipse at 0 35%,#102b3c 0,transparent 30%),#080b13}
+main{width:min(1120px,100%);margin:auto;padding:36px 22px 64px}.top{display:flex;align-items:center;gap:14px}
+.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#b9a2ff,#7758dc);color:#110d20;display:grid;place-items:center;font-weight:950;letter-spacing:-1px;box-shadow:0 10px 35px #8465e544}
+h1{font-size:25px;letter-spacing:-.7px;margin:0}.eyebrow{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#a78bfa;font-weight:800}
+.sub{color:#93a1b7;margin:8px 0 26px}.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:16px}
+.panel{background:#101725dc;border:1px solid #26334a;border-radius:18px;padding:19px;box-shadow:0 16px 55px #0003}
+.panel h2{font-size:15px;margin:0 0 16px}.field-label{display:block;color:#aab8cd;font-size:12px;margin:14px 0 7px}
+input,textarea{width:100%;background:#090f1b;border:1px solid #34435d;border-radius:10px;color:#e8edf7;padding:12px;outline:none}
+input:focus,textarea:focus{border-color:#9c83f5;box-shadow:0 0 0 3px #9c83f522}
+textarea{min-height:300px;resize:vertical;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace}
+button{background:#a78bfa;color:#110d20;border:0;border-radius:10px;padding:11px 16px;font-weight:850;cursor:pointer}
+button:hover{filter:brightness(1.08)}button:disabled{opacity:.55;cursor:wait}.muted{color:#91a0b8}.status{font-size:12px;margin-left:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px}
+.stat{background:#0b1220;border:1px solid #26334a;border-radius:13px;padding:13px}.stat b{display:block;font-size:24px;letter-spacing:-1px}.stat span{font-size:11px;color:#93a1b7}
+.finding{border:1px solid #2b3a52;border-radius:12px;padding:13px;margin:10px 0;background:#0b1220}
+.meta{font-size:11px;color:#9eacc2;margin-top:5px}.sev{font-weight:900;text-transform:uppercase;font-size:10px;letter-spacing:.8px}
 .high,.critical{color:#fb7185}.medium{color:#fbbf24}.low{color:#7dd3fc}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#cbd5e1}
+.finding p{font-size:13px;line-height:1.5;color:#c5cfdf;margin:10px 0 0}
+.history-item{font-size:12px;color:#b8c5d8;border-top:1px solid #253149;padding:10px 0;display:flex;justify-content:space-between;gap:12px}
+.empty{font-size:13px;color:#8291a8;padding:12px 0}.foot{font-size:11px;color:#718098;margin-top:18px}
+@media(max-width:760px){main{padding:24px 14px}.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}}
 </style></head>
 <body><main>
-<div class="top"><div class="logo">BH</div><div><h1>BugHunter AI</h1><div class="muted">Hybrid code analysis · local-first</div></div></div>
-<p class="sub">Find suspicious patterns, understand the risk, and improve your code.</p>
+<header class="top"><div class="logo">BH</div><div><div class="eyebrow">Security workbench</div><h1>BugHunter AI</h1></div></header>
+<p class="sub">Static analysis that stays local by default. Inspect findings, understand risk, and ship safer code.</p>
+<div class="layout">
 <section class="panel">
-<label for="filename">Filename (used to select language)</label><input id="filename" value="example.py">
-<label for="code" style="margin-top:16px">Source code</label>
+<h2>Source analysis</h2>
+<label class="field-label" for="filename">Filename · determines language</label><input id="filename" value="example.py" maxlength="255">
+<label class="field-label" for="code">Source code</label>
 <textarea id="code" spellcheck="false">password = "change-me"
 try:
     value = eval(input("Expression: "))
 except:
-    print("Something went wrong")
-</textarea>
-<button id="scan">Analyze code</button><span id="status" class="muted" style="margin-left:12px"></span>
+    print("Something went wrong")</textarea>
+<div style="margin-top:14px"><button id="scan">Run analysis</button><span id="status" class="muted status" role="status" aria-live="polite"></span></div>
+<p class="foot">The scanner reads code as text. It does not execute the submitted source.</p>
 </section>
-<section class="panel"><h2>Analysis results</h2><div id="results" class="muted">Run an analysis to see findings.</div></section>
+<aside>
+<section class="panel">
+<h2>Scan overview</h2><div class="stats">
+<div class="stat"><b id="total">—</b><span>Findings</span></div>
+<div class="stat"><b id="files">—</b><span>Files scanned</span></div>
+<div class="stat"><b id="critical">—</b><span>Critical</span></div>
+</div>
+<div id="results" class="empty">Run a scan to populate the report.</div>
+</section>
+<section class="panel" style="margin-top:16px"><h2>Recent scans · this browser</h2><div id="history" class="empty">No scans saved yet.</div></section>
+</aside>
+</div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
+const historyKey="bughunter.scan-history.v1";
+function loadHistory(){try{return JSON.parse(localStorage.getItem(historyKey)||"[]").slice(0,6)}catch{return []}}
+function saveHistory(item){const entries=[item,...loadHistory()].slice(0,6);try{localStorage.setItem(historyKey,JSON.stringify(entries))}catch{};renderHistory()}
+function renderHistory(){const root=$("history");root.replaceChildren();const entries=loadHistory();if(!entries.length){root.textContent="No scans saved yet.";return}
+ for(const entry of entries){const line=document.createElement("div");line.className="history-item";const label=document.createElement("span");label.textContent=entry.filename;const value=document.createElement("strong");value.textContent=entry.count+" finding(s)";line.append(label,value);root.append(line)}}
+function renderFindings(findings,assessment){const root=$("results");root.replaceChildren();if(!findings.length){root.className="empty";root.textContent="No configured rules matched. This does not prove the code is safe.";return}
+ root.className="";
+ for(const f of findings){const card=document.createElement("article");card.className="finding";
+ const title=document.createElement("strong");title.textContent=f.title;
+ const meta=document.createElement("div");meta.className="meta";
+ const severity=document.createElement("span");severity.className="sev "+f.severity;severity.textContent=f.severity;
+ meta.append(severity,document.createTextNode(" · "+f.rule_id+" · line "+f.line+" · "+f.confidence+" confidence"));
+ const message=document.createElement("p");message.textContent=f.message;
+ const fix=document.createElement("p");fix.textContent="Remediation: "+f.recommendation;
+ card.append(title,meta,message,fix);
+ if(f.ai_explanation){const ai=document.createElement("p");ai.textContent="AI explanation: "+f.ai_explanation;card.append(ai)}
+ root.append(card)}
+ if(assessment){const card=document.createElement("article");card.className="finding";
+ const title=document.createElement("strong");title.textContent="Local ML assessment";
+ const detail=document.createElement("p");detail.textContent=assessment.label.replaceAll("_"," ")+" · "+(assessment.vulnerable_probability*100).toFixed(1)+"% estimated vulnerability probability";
+ const note=document.createElement("p");note.textContent=assessment.advisory;
+ card.append(title,detail,note);root.prepend(card)}
+}
 $("scan").addEventListener("click",async()=>{
  const button=$("scan");button.disabled=true;$("status").textContent="Analyzing…";
- $("results").textContent="";
- try{
-  const response=await fetch("/api/scan",{method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({filename:$("filename").value,code:$("code").value})});
-  const data=await response.json();if(!response.ok)throw new Error(data.detail||"Request failed");
-  $("status").textContent=`${data.findings.length} finding(s)`;
-  if(!data.findings.length){$("results").textContent="No configured rules matched. This does not guarantee the code is bug-free.";return}
-  for(const f of data.findings){
-   const card=document.createElement("article");card.className="finding";
-   const title=document.createElement("strong");title.textContent=f.title;
-   const meta=document.createElement("div");meta.className="meta";
-   meta.textContent=`${f.rule_id} · ${f.severity} · ${f.confidence} confidence · line ${f.line}`;
-   const message=document.createElement("p");message.textContent=f.message;
-   const fix=document.createElement("p");fix.textContent="Suggestion: "+f.recommendation;
-   card.append(title,meta,message,fix);
-   if(f.ai_explanation){const ai=document.createElement("p");ai.textContent="AI: "+f.ai_explanation;card.append(ai)}
-   $("results").append(card);
-  }
- }catch(error){$("status").textContent="Error";$("results").textContent=error.message}
+ try{const response=await fetch("/api/scan",{method:"POST",headers:{"Content-Type":"application/json"},
+ body:JSON.stringify({filename:$("filename").value,code:$("code").value})});
+ const data=await response.json();if(!response.ok)throw new Error(data.detail||"Request failed");
+ const findings=data.findings||[];$("total").textContent=findings.length;$("files").textContent=data.files_scanned||1;
+ $("critical").textContent=findings.filter(f=>f.severity==="critical").length;
+ $("status").textContent="Analysis complete";renderFindings(findings,data.ml_assessment);
+ saveHistory({filename:data.filename,count:findings.length,at:Date.now()});
+ }catch(error){$("status").textContent="Analysis failed";$("results").textContent=error.message}
  finally{button.disabled=false}
 });
+renderHistory();
 </script></body></html>
