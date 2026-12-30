@@ -4,7 +4,7 @@ import sys
 
 import uvicorn
 
-from bughunter.scanner import scan_code, scan_path
+from bughunter.scanner import scan_path
 
 
 def main():
