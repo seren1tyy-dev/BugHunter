@@ -87,7 +87,7 @@ python -m pip install -e ".[ml]"
 python training/train.py --data data/labeled.jsonl --output artifacts/bughunter-codebert
 ```
 
-Dataset schema: `code`, `label` (0/1), and preferably `project_id`. The pipeline deduplicates exact snippets, uses project-grouped splits when every example has a project ID, and reports held-out metrics. Read [training/README.md](training/README.md) and [data/README.md](data/README.md) before using it. Training requires downloading pretrained weights and substantial memory; a GPU is recommended.
+Dataset schema: `code`, `label` (0/1), and preferably `project_id`. The pipeline deduplicates exact snippets, uses project-grouped splits when every example has a project ID and at least ten distinct projects are present, and otherwise falls back to stratified random splits. It reports held-out metrics. Read [training/README.md](training/README.md) and [data/README.md](data/README.md) before using it. After a successful training run, set `BUGHUNTER_ML_MODEL_PATH` to the generated `artifacts/bughunter-codebert/model` directory to enable optional local inference in the scan API and dashboard. Inference uses local files only and never downloads model weights. Training requires downloading pretrained weights and substantial memory; a GPU is recommended.
 
 Do not claim a model's quality based on training accuracy. Validate on independent projects, inspect false positives and false negatives, and report precision, recall, F1, accuracy, per-language/per-CWE metrics and inference cost. Dataset licenses and provenance must be documented.
 
@@ -116,5 +116,5 @@ GitHub Actions runs tests and lint on Python 3.10, 3.11 and 3.12, plus a depende
 1. Add parser-backed JavaScript/TypeScript rules and interprocedural taint analysis.
 2. Add configurable rule packs, parser-backed taint analysis and editor/CI integrations.
 3. Build a legally sourced, project-deduplicated labeled dataset with a frozen test set.
-4. Train and independently benchmark CodeBERT before enabling model inference.
+4. Train and independently benchmark CodeBERT before treating its local inference score as a reliable security signal.
 5. Add authentication, rate limits and audit logging for any remote deployment.
