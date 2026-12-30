@@ -121,7 +121,7 @@ def _mask_js_strings(line: str) -> str:
     start = -1
     for i, ch in enumerate(line):
         if not quote:
-        if ch in {"'", '"', "`"}:
+            if ch in {"'", '"'} or ch == chr(96):
                 quote = ch
                 start = i
             continue
@@ -138,7 +138,6 @@ def _mask_js_strings(line: str) -> str:
         for j in range(start, len(chars)):
             chars[j] = " "
     return "".join(chars)
-
 
 def scan_code(code: str, filename: str = "snippet.py") -> ScanResult:
     ext = Path(filename).suffix.lower()
