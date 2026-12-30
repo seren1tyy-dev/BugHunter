@@ -12,10 +12,14 @@ import json
 import random
 from pathlib import Path
 
-from sklearn.model_selection import GroupShuffleSplit, train_test_split
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
-from transformers import (AutoModelForSequenceClassification, AutoTokenizer,
-                          Trainer, TrainingArguments)
+from sklearn.model_selection import GroupShuffleSplit, train_test_split
+from transformers import (
+    AutoModelForSequenceClassification,
+    AutoTokenizer,
+    Trainer,
+    TrainingArguments,
+)
 
 
 def load_rows(path: Path) -> list[dict]:
