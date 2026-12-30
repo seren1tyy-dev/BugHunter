@@ -46,13 +46,18 @@ async def scan(request: ScanRequest):
     result = scan_code(request.code, request.filename)
     semaphore = asyncio.Semaphore(4)
 
-    async def enrich(finding):
-        async with semaphore:
-            item = finding.model_dump()
-            item["ai_explanation"] = await _explain(finding)
-            return item
+    async def enrich(finding, explain: bool):
+        item = finding.model_dump()
+        if explain:
+            async with semaphore:
+                item["ai_explanation"] = await _explain(finding)
+        else:
+            item["ai_explanation"] = None
+        return item
 
-    enriched = await asyncio.gather(*(enrich(finding) for finding in result.findings))
+    enriched = await asyncio.gather(
+        *(enrich(finding, index < 25) for index, finding in enumerate(result.findings))
+    )
     return {"filename": result.filename, "language": result.language,
             "findings": enriched, "files_scanned": 1}
 
