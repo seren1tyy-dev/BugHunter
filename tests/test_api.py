@@ -19,6 +19,7 @@ def test_scan_endpoint():
     assert response.status_code == 200
     assert response.json()["findings"][0]["rule_id"] == "PY-DYNAMIC-EVAL"
     assert "ai_explanation" in response.json()["findings"][0]
+    assert response.json()["ml_assessment"] is None
 
 
 def test_scan_rejects_oversized_source():
