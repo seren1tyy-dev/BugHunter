@@ -4,5 +4,5 @@ try:
     expression = input("Expression: ")
     result = eval(expression)
     print(result)
-except:
+except:  # noqa: E722 - intentionally demonstrates an insecure pattern
     print("Something went wrong")
