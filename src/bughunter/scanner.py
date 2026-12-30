@@ -35,8 +35,8 @@ def _python_findings(code: str, filename: str, lines: list[str]) -> list[Finding
     for node in ast.walk(tree):
         line = getattr(node, "lineno", 1)
         snippet = lines[line - 1].strip() if line <= len(lines) else ""
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
-            if node.func.id in {"eval", "exec"}:
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                and node.func.id in {"eval", "exec"}):
                 rule = "PY-DYNAMIC-EVAL" if node.func.id == "eval" else "PY-DYNAMIC-EXEC"
                 findings.append(_finding(
                     rule, f"Dynamic {node.func.id} usage", "high", "high", filename, line,
