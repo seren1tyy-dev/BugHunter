@@ -11,9 +11,9 @@ Local-first static code analysis with optional AI-assisted explanations and an e
 - JavaScript/TypeScript checks identify selected risky patterns and possible hard-coded credentials. These checks are heuristic and do not perform full semantic or taint analysis.
 - Findings include rule ID, severity, confidence, source line, explanation and remediation.
 - Optional OpenAI-compatible explanation endpoint. Disabled unless configured.
-- CLI, FastAPI JSON API and a dark browser dashboard.
+- CLI with JSON/SARIF output and severity-based exit codes, FastAPI JSON API, and a dark browser dashboard with browser-local scan history.
 - Bounded local file scanning, skips common generated/dependency directories, ignores symbolic links, and applies per-file/total size limits.
-- Optional CodeBERT training workflow, isolated from the default runtime dependencies.
+- Optional CodeBERT training and local-inference workflow, isolated from the default runtime dependencies.
 
 ## Quick start
 
