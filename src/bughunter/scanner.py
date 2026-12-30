@@ -98,7 +98,7 @@ def _mask_js_comments(line: str, in_block: bool) -> tuple[str, bool]:
                 quote = ""
             i += 1
             continue
-        if ch in {"'", '"'}:
+        if ch in {"'", '"'} or ch == chr(96):
             quote = ch
             i += 1
             continue
