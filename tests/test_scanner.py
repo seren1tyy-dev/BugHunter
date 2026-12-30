@@ -79,3 +79,13 @@ def test_javascript_strings_do_not_trigger_code_pattern_rules():
 def test_javascript_eval_is_detected_but_comment_is_ignored():
     result = scan_code('// eval(userInput)\neval(userInput);', "example.js")
     assert [item.rule_id for item in result.findings] == ["JS-DYNAMIC-EVAL"]
+
+def test_sarif_export_contains_rule_and_source_location():
+    from bughunter.sarif import to_sarif
+
+    result = scan_code("value = eval(input())", "app.py")
+    report = to_sarif([result])
+    assert report["version"] == "2.1.0"
+    finding = report["runs"][0]["results"][0]
+    assert finding["ruleId"] == "PY-DYNAMIC-EVAL"
+    assert finding["locations"][0]["physicalLocation"]["region"]["startLine"] == 1
