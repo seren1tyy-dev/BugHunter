@@ -1,0 +1,43 @@
+import argparse
+import json
+import sys
+
+import uvicorn
+
+from bughunter.scanner import scan_code, scan_path
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="bughunter", description="BugHunter AI code scanner")
+    sub = parser.add_subparsers(dest="command", required=True)
+    scan = sub.add_parser("scan", help="Scan a file or directory")
+    scan.add_argument("path")
+    scan.add_argument("--json", action="store_true", help="Output JSON")
+    serve = sub.add_parser("serve", help="Start the local dashboard/API")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8000)
+    args = parser.parse_args()
+    if args.command == "serve":
+        uvicorn.run("bughunter.api:app", host=args.host, port=args.port, reload=False)
+        return
+    try:
+        results = scan_path(args.path)
+    except (OSError, FileNotFoundError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        raise SystemExit(2)
+    if args.json:
+        print(json.dumps([r.model_dump() for r in results], indent=2))
+    else:
+        total = 0
+        for result in results:
+            print(f"\n{result.filename} [{result.language}]")
+            for finding in result.findings:
+                total += 1
+                print(f"  [{finding.severity.upper()}] {finding.rule_id} L{finding.line}: {finding.title}")
+                print(f"    {finding.message}")
+                print(f"    Fix: {finding.recommendation}")
+        print(f"\nScanned {len(results)} file(s); {total} finding(s).")
+
+
+if __name__ == "__main__":
+    main()
