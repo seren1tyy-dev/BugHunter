@@ -92,13 +92,13 @@ def _mask_js_comments(line: str, in_block: bool) -> tuple[str, bool]:
         if quote:
             if escaped:
                 escaped = False
-            elif ch == "\\\\":
+            elif ch == "\\":
                 escaped = True
             elif ch == quote:
                 quote = ""
             i += 1
             continue
-        if ch in {"'", '"', "`"}:
+        if ch in {"'", '"'}:
             quote = ch
             i += 1
             continue
@@ -123,16 +123,16 @@ def scan_code(code: str, filename: str = "snippet.py") -> ScanResult:
         findings = []
         in_block = False
         patterns = [
-            (r"\\beval\\s*\\(", "JS-DYNAMIC-EVAL", "Dynamic eval usage", "high", "high",
+            (r"\beval\s*\(", "JS-DYNAMIC-EVAL", "Dynamic eval usage", "high", "high",
              "eval() executes dynamically constructed JavaScript.",
              "Avoid eval and use explicit parsing or safe APIs."),
-            (r"\\binnerHTML\\s*=", "JS-INNERHTML", "Potential unsafe innerHTML assignment",
+            (r"\binnerHTML\s*=", "JS-INNERHTML", "Potential unsafe innerHTML assignment",
              "high", "medium", "Untrusted data assigned to innerHTML can enable DOM XSS.",
              "Use textContent or sanitize with a trusted, maintained sanitizer."),
-            (r"\\bdebugger\\s*;?", "JS-DEBUGGER", "Debugger statement left in code",
+            (r"\bdebugger\s*;?", "JS-DEBUGGER", "Debugger statement left in code",
              "low", "high", "A debugger statement may interrupt normal execution.",
              "Remove debugger statements before release."),
-            (r"\\b(?:const|let|var)\\s+\\w*(?:password|secret|token|apiKey)\\w*\\s*=\\s*['\"][^'\"]{4,}['\"]",
+            (r"\b(?:const|let|var)\s+\w*(?:password|secret|token|apiKey)\w*\s*=\s*['\"][^'\"]{4,}['\"]",
              "JS-HARDCODED-SECRET", "Possible hard-coded secret", "critical", "medium",
              "A string literal is assigned to a secret-like variable.",
              "Load credentials from secure runtime configuration and rotate exposed values."),
