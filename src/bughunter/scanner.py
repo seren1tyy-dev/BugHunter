@@ -121,7 +121,7 @@ def _mask_js_strings(line: str) -> str:
     start = -1
     for i, ch in enumerate(line):
         if not quote:
-            if ch in {"'", '"', "\`"}:
+        if ch in {"'", '"', "`"}:
                 quote = ch
                 start = i
             continue
