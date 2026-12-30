@@ -1,9 +1,19 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 from bughunter.models import ScanResult
 
 SARIF_VERSION = "2.1.0"
 SEVERITY_LEVELS = {"critical": "error", "high": "error", "medium": "warning", "low": "note"}
+
+
+def _artifact_uri(filename: str) -> str:
+    path = Path(filename)
+    try:
+        return path.resolve().relative_to(Path.cwd().resolve()).as_posix()
+    except ValueError:
+        return path.resolve().as_uri() if path.is_absolute() else path.as_posix()
 
 
 def to_sarif(results: list[ScanResult]) -> dict:
@@ -26,8 +36,8 @@ def to_sarif(results: list[ScanResult]) -> dict:
                 "message": {"text": finding.message},
                 "locations": [{
                     "physicalLocation": {
-                        "artifactLocation": {"uri": finding.filename},
-                        "region": {"startLine": finding.line},
+                        "artifactLocation": {"uri": _artifact_uri(finding.filename)},
+                        "region": {"startLine": finding.line, "snippet": {"text": finding.snippet}},
                     }
                 }],
                 "properties": {
