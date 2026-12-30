@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BugHunter AI</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui;background:#090d16;color:#e8edf7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#17223b 0,transparent 35%),#090d16}
+main{max-width:1050px;margin:48px auto;padding:0 22px}.top{display:flex;align-items:center;gap:14px}
+.logo{width:44px;height:44px;border-radius:13px;background:#a78bfa;color:#100d1c;display:grid;place-items:center;font-weight:900}
+h1{font-size:27px;margin:0}.sub{color:#91a0b8;margin:5px 0 28px}
+.panel{background:#111827;border:1px solid #253149;border-radius:18px;padding:20px;margin:16px 0}
+label{display:block;color:#aab8cd;font-size:13px;margin-bottom:8px}
+input,textarea{width:100%;background:#080e19;border:1px solid #34435d;border-radius:10px;color:#e8edf7;padding:12px}
+textarea{min-height:260px;resize:vertical;font:13px/1.6 ui-monospace,monospace}
+button{margin-top:13px;background:#a78bfa;color:#100d1c;border:0;border-radius:10px;padding:11px 17px;font-weight:750;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}.muted{color:#91a0b8}.finding{border:1px solid #2c3a52;border-radius:12px;padding:14px;margin:10px 0}
+.meta{font-size:12px;color:#aab8cd}.sev{font-weight:800;text-transform:uppercase;font-size:11px}
+.high,.critical{color:#fb7185}.medium{color:#fbbf24}.low{color:#7dd3fc}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#cbd5e1}
+</style></head>
+<body><main>
+<div class="top"><div class="logo">BH</div><div><h1>BugHunter AI</h1><div class="muted">Hybrid code analysis · local-first</div></div></div>
+<p class="sub">Find suspicious patterns, understand the risk, and improve your code.</p>
+<section class="panel">
+<label for="filename">Filename (used to select language)</label><input id="filename" value="example.py">
+<label for="code" style="margin-top:16px">Source code</label>
+<textarea id="code" spellcheck="false">password = "change-me"
+try:
+    value = eval(input("Expression: "))
+except:
+    print("Something went wrong")
+</textarea>
+<button id="scan">Analyze code</button><span id="status" class="muted" style="margin-left:12px"></span>
+</section>
+<section class="panel"><h2>Analysis results</h2><div id="results" class="muted">Run an analysis to see findings.</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+$("scan").addEventListener("click",async()=>{
+ const button=$("scan");button.disabled=true;$("status").textContent="Analyzing…";
+ $("results").textContent="";
+ try{
+  const response=await fetch("/api/scan",{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({filename:$("filename").value,code:$("code").value})});
+  const data=await response.json();if(!response.ok)throw new Error(data.detail||"Request failed");
+  $("status").textContent=`${data.findings.length} finding(s)`;
+  if(!data.findings.length){$("results").textContent="No configured rules matched. This does not guarantee the code is bug-free.";return}
+  for(const f of data.findings){
+   const card=document.createElement("article");card.className="finding";
+   const title=document.createElement("strong");title.textContent=f.title;
+   const meta=document.createElement("div");meta.className="meta";
+   meta.textContent=`${f.rule_id} · ${f.severity} · ${f.confidence} confidence · line ${f.line}`;
+   const message=document.createElement("p");message.textContent=f.message;
+   const fix=document.createElement("p");fix.textContent="Suggestion: "+f.recommendation;
+   card.append(title,meta,message,fix);
+   if(f.ai_explanation){const ai=document.createElement("p");ai.textContent="AI: "+f.ai_explanation;card.append(ai)}
+   $("results").append(card);
+  }
+ }catch(error){$("status").textContent="Error";$("results").textContent=error.message}
+ finally{button.disabled=false}
+});
+</script></body></html>
