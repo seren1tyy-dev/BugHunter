@@ -95,3 +95,7 @@ def test_local_ml_assessment_is_disabled_without_model_path(monkeypatch):
 
     monkeypatch.delenv("BUGHUNTER_ML_MODEL_PATH", raising=False)
     assert assess_code("print('hello')") is None
+
+def test_javascript_template_strings_do_not_trigger_code_pattern_rules():
+    result = scan_code('const example = `node.innerHTML = userInput;`;', "example.js")
+    assert result.findings == []
