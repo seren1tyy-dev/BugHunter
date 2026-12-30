@@ -43,15 +43,17 @@ def load_rows(path: Path) -> list[dict]:
         seen.add(digest)
         clean.append({"code": code, "label": label,
                       "project_id": str(row.get("project_id", "")).strip()})
-    if len(clean) < 30 or {row["label"] for row in clean} != {0, 1}:
-        raise ValueError("Provide at least 30 unique labeled snippets containing both classes (0 and 1).")
+    label_counts = {label: sum(row["label"] == label for row in clean) for label in (0, 1)}
+    if len(clean) < 40 or min(label_counts.values()) < 5:
+        raise ValueError("Provide at least 40 unique snippets and at least 5 examples per class (0 and 1).")
     return clean
 
 
 def split_rows(rows: list[dict], seed: int):
     indices = list(range(len(rows)))
     groups = [row["project_id"] for row in rows]
-    if all(groups):
+    grouped = all(groups) and len(set(groups)) >= 10
+    if grouped:
         first = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=seed)
         train_valid, test = next(first.split(indices, groups=groups))
         train_groups = [groups[i] for i in train_valid]
@@ -65,7 +67,11 @@ def split_rows(rows: list[dict], seed: int):
         train, valid = train_test_split(
             train_valid, test_size=0.125,
             stratify=[rows[i]["label"] for i in train_valid], random_state=seed)
-    return ([rows[i] for i in train], [rows[i] for i in valid], [rows[i] for i in test])
+    splits = ([rows[i] for i in train], [rows[i] for i in valid], [rows[i] for i in test])
+    for name, split in zip(("train", "validation", "test"), splits):
+        if {row["label"] for row in split} != {0, 1}:
+            raise ValueError(f"The {name} split does not contain both classes. Add more balanced projects/data.")
+    return splits, ("project_grouped" if grouped else "stratified_random")
 
 
 def main():
@@ -83,7 +89,7 @@ def main():
 
     random.seed(args.seed)
     rows = load_rows(args.data)
-    train_rows, valid_rows, test_rows = split_rows(rows, args.seed)
+    (train_rows, valid_rows, test_rows), split_strategy = split_rows(rows, args.seed)
     tokenizer = AutoTokenizer.from_pretrained(args.model)
 
     class CodeDataset:
@@ -143,7 +149,7 @@ def main():
         "seed": args.seed,
         "dataset_rows_after_deduplication": len(rows),
         "split_sizes": {"train": len(train_rows), "validation": len(valid_rows), "test": len(test_rows)},
-        "split_strategy": "project_grouped" if all(row["project_id"] for row in rows) else "stratified_random",
+        "split_strategy": split_strategy,
         "test_metrics": test_metrics,
         "warning": "Metrics are only meaningful for this dataset; validate on independent projects before deployment.",
     }
