@@ -11,6 +11,7 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from bughunter.ai import explain_with_ai
+from bughunter.ml import assess_code
 from bughunter.scanner import scan_code, scan_path
 
 logger = logging.getLogger("bughunter.api")
@@ -58,8 +59,14 @@ async def scan(request: ScanRequest):
     enriched = await asyncio.gather(
         *(enrich(finding, index < 25) for index, finding in enumerate(result.findings))
     )
+    ml_assessment = None
+    if os.getenv("BUGHUNTER_ML_MODEL_PATH", "").strip():
+        try:
+            ml_assessment = await asyncio.to_thread(assess_code, request.code)
+        except (ImportError, OSError, ValueError, RuntimeError, TypeError) as exc:
+            logger.warning("Local ML assessment unavailable: %s", exc)
     return {"filename": result.filename, "language": result.language,
-            "findings": enriched, "files_scanned": 1}
+            "findings": enriched, "files_scanned": 1, "ml_assessment": ml_assessment}
 
 
 @app.post("/api/scan-path")
