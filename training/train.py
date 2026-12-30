@@ -106,6 +106,8 @@ def main():
             return encoded
 
     model = AutoModelForSequenceClassification.from_pretrained(args.model, num_labels=2)
+    model.config.id2label = {0: "not_vulnerable", 1: "vulnerable"}
+    model.config.label2id = {"not_vulnerable": 0, "vulnerable": 1}
     args.output.mkdir(parents=True, exist_ok=True)
 
     def metrics(prediction):
