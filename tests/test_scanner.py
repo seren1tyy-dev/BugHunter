@@ -70,3 +70,12 @@ def test_scan_path_rejects_invalid_limits(tmp_path: Path):
     import pytest
     with pytest.raises(ValueError):
         scan_path(str(tmp_path), max_files=0)
+
+def test_javascript_strings_do_not_trigger_code_pattern_rules():
+    result = scan_code('const example = "element.innerHTML = userInput;";', "example.js")
+    assert result.findings == []
+
+
+def test_javascript_eval_is_detected_but_comment_is_ignored():
+    result = scan_code('// eval(userInput)\neval(userInput);', "example.js")
+    assert [item.rule_id for item in result.findings] == ["JS-DYNAMIC-EVAL"]
