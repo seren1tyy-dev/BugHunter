@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import httpx
+
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
@@ -34,7 +36,7 @@ async def scan(request: ScanRequest):
         item = finding.model_dump()
         try:
             item["ai_explanation"] = await explain_with_ai(finding)
-        except Exception:
+        except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError):
             item["ai_explanation"] = None
         enriched.append(item)
     return {"filename": result.filename, "language": result.language,
