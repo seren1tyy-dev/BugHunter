@@ -113,6 +113,33 @@ def _mask_js_comments(line: str, in_block: bool) -> tuple[str, bool]:
     return "".join(chars), in_block
 
 
+def _mask_js_strings(line: str) -> str:
+    """Mask quoted literals so code-pattern rules do not match example text."""
+    chars = list(line)
+    quote = ""
+    escaped = False
+    start = -1
+    for i, ch in enumerate(line):
+        if not quote:
+            if ch in {"'", '"', "\`"}:
+                quote = ch
+                start = i
+            continue
+        if escaped:
+            escaped = False
+        elif ch == "\\":
+            escaped = True
+        elif ch == quote:
+            for j in range(start, i + 1):
+                chars[j] = " "
+            quote = ""
+            start = -1
+    if quote and start >= 0:
+        for j in range(start, len(chars)):
+            chars[j] = " "
+    return "".join(chars)
+
+
 def scan_code(code: str, filename: str = "snippet.py") -> ScanResult:
     ext = Path(filename).suffix.lower()
     language = SUPPORTED.get(ext, "text")
@@ -139,8 +166,10 @@ def scan_code(code: str, filename: str = "snippet.py") -> ScanResult:
         ]
         for number, line in enumerate(lines, 1):
             visible, in_block = _mask_js_comments(line, in_block)
+            code_only = _mask_js_strings(visible)
             for pattern, rule, title, severity, confidence, message, recommendation in patterns:
-                if re.search(pattern, visible, re.IGNORECASE):
+                candidate = visible if rule == "JS-HARDCODED-SECRET" else code_only
+                if re.search(pattern, candidate, re.IGNORECASE):
                     findings.append(_finding(rule, title, severity, confidence, filename,
                                              number, message, recommendation, line.strip()))
     else:
