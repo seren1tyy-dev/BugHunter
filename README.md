@@ -39,6 +39,9 @@ bughunter scan ./src
 # Machine-readable JSON
 bughunter scan ./src --json
 
+# SARIF 2.1.0 report for GitHub Code Scanning-compatible tools
+bughunter scan ./src --sarif > bughunter.sarif
+
 # Fail a pipeline when high or critical findings are present
 bughunter scan ./src --fail-on high
 
@@ -111,7 +114,7 @@ GitHub Actions runs tests and lint on Python 3.10, 3.11 and 3.12, plus a depende
 ## Roadmap
 
 1. Add parser-backed JavaScript/TypeScript rules and interprocedural taint analysis.
-2. Add configurable rule packs, SARIF output and editor/CI integrations.
+2. Add configurable rule packs, parser-backed taint analysis and editor/CI integrations.
 3. Build a legally sourced, project-deduplicated labeled dataset with a frozen test set.
 4. Train and independently benchmark CodeBERT before enabling model inference.
 5. Add authentication, rate limits and audit logging for any remote deployment.
