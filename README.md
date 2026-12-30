@@ -7,7 +7,6 @@ A hybrid, local-first code review assistant that combines deterministic static c
 ## Features
 - Python and JavaScript/TypeScript source scanning (initial rules are language-aware heuristics).
 - Findings include severity, confidence, file, line, explanation and remediation.
-- Optional Semgrep integration when `semgrep` is installed.
 - Optional OpenAI-compatible AI endpoint (local Ollama or another compatible server); disabled by default.
 - CLI, FastAPI JSON API and a small dark web dashboard.
 - Safe-by-default: scans files as text, does not execute submitted code, and never applies fixes automatically.
@@ -22,10 +21,6 @@ bughunter scan examples/vulnerable_demo.py
 bughunter serve
 ```
 Open http://127.0.0.1:8000.
-
-## Optional Semgrep
-Install Semgrep separately, then run `bughunter scan path/to/project --semgrep`.
-Only scan code you own or are authorized to assess.
 
 ## Optional AI explanation
 Set `BUGHUNTER_AI_BASE_URL` to an OpenAI-compatible `/v1` base URL and `BUGHUNTER_AI_MODEL` to a model name. If the endpoint requires a key, set `BUGHUNTER_AI_API_KEY`. The AI layer is opt-in and sends only the selected finding's code excerpt to that endpoint. Do not send secrets or proprietary code to a service you do not trust.
