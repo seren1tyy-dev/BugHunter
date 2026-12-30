@@ -63,7 +63,7 @@ function loadHistory(){try{return JSON.parse(localStorage.getItem(historyKey)||"
 function saveHistory(item){const entries=[item,...loadHistory()].slice(0,6);try{localStorage.setItem(historyKey,JSON.stringify(entries))}catch{};renderHistory()}
 function renderHistory(){const root=$("history");root.replaceChildren();const entries=loadHistory();if(!entries.length){root.textContent="No scans saved yet.";return}
  for(const entry of entries){const line=document.createElement("div");line.className="history-item";const label=document.createElement("span");label.textContent=entry.filename;const value=document.createElement("strong");value.textContent=entry.count+" finding(s)";line.append(label,value);root.append(line)}}
-function renderFindings(findings){const root=$("results");root.replaceChildren();if(!findings.length){root.className="empty";root.textContent="No configured rules matched. This does not prove the code is safe.";return}
+function renderFindings(findings,assessment){const root=$("results");root.replaceChildren();if(!findings.length){root.className="empty";root.textContent="No configured rules matched. This does not prove the code is safe.";return}
  root.className="";
  for(const f of findings){const card=document.createElement("article");card.className="finding";
  const title=document.createElement("strong");title.textContent=f.title;
@@ -75,6 +75,11 @@ function renderFindings(findings){const root=$("results");root.replaceChildren()
  card.append(title,meta,message,fix);
  if(f.ai_explanation){const ai=document.createElement("p");ai.textContent="AI explanation: "+f.ai_explanation;card.append(ai)}
  root.append(card)}
+ if(assessment){const card=document.createElement("article");card.className="finding";
+ const title=document.createElement("strong");title.textContent="Local ML assessment";
+ const detail=document.createElement("p");detail.textContent=assessment.label.replaceAll("_"," ")+" · "+(assessment.vulnerable_probability*100).toFixed(1)+"% estimated vulnerability probability";
+ const note=document.createElement("p");note.textContent=assessment.advisory;
+ card.append(title,detail,note);root.prepend(card)}
 }
 $("scan").addEventListener("click",async()=>{
  const button=$("scan");button.disabled=true;$("status").textContent="Analyzing…";
@@ -83,7 +88,7 @@ $("scan").addEventListener("click",async()=>{
  const data=await response.json();if(!response.ok)throw new Error(data.detail||"Request failed");
  const findings=data.findings||[];$("total").textContent=findings.length;$("files").textContent=data.files_scanned||1;
  $("critical").textContent=findings.filter(f=>f.severity==="critical").length;
- $("status").textContent="Analysis complete";renderFindings(findings);
+ $("status").textContent="Analysis complete";renderFindings(findings,data.ml_assessment);
  saveHistory({filename:data.filename,count:findings.length,at:Date.now()});
  }catch(error){$("status").textContent="Analysis failed";$("results").textContent=error.message}
  finally{button.disabled=false}
