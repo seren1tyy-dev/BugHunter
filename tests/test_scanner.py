@@ -1,4 +1,6 @@
-from bughunter.scanner import scan_code
+from pathlib import Path
+
+from bughunter.scanner import scan_code, scan_path
 
 
 def test_detects_python_eval_and_bare_except():
@@ -22,3 +24,49 @@ def test_unsupported_language_returns_no_findings():
     result = scan_code("some random text", "notes.txt")
     assert result.language == "text"
     assert result.findings == []
+
+
+def test_python_comments_and_strings_do_not_trigger_code_rules():
+    code = '# eval(user_input)\nmessage = "eval(user_input)"\n'
+    result = scan_code(code, "safe.py")
+    assert result.findings == []
+
+
+def test_detects_python_secret_assignment_with_ast():
+    result = scan_code('API_TOKEN = "example-secret-value"\n', "config.py")
+    assert [item.rule_id for item in result.findings] == ["PY-HARDCODED-SECRET"]
+
+
+def test_detects_js_secret_and_ignores_comments():
+    result = scan_code('// const apiToken = "not-real-secret"\nconst apiToken = "example-secret";',
+                       "config.js")
+    assert [item.rule_id for item in result.findings] == ["JS-HARDCODED-SECRET"]
+
+
+def test_scan_path_skips_oversized_files(tmp_path: Path):
+    small = tmp_path / "small.py"
+    large = tmp_path / "large.py"
+    small.write_text("value = eval(input())", encoding="utf-8")
+    large.write_text("#" + ("x" * 100), encoding="utf-8")
+    results = scan_path(str(tmp_path), max_file_bytes=50)
+    assert len(results) == 1
+    assert results[0].filename.endswith("small.py")
+
+
+def test_scan_path_rejects_symlink(tmp_path: Path):
+    target = tmp_path / "target.py"
+    target.write_text("pass", encoding="utf-8")
+    link = tmp_path / "link.py"
+    try:
+        link.symlink_to(target)
+    except OSError:
+        return
+    import pytest
+    with pytest.raises(PermissionError):
+        scan_path(str(link))
+
+
+def test_scan_path_rejects_invalid_limits(tmp_path: Path):
+    import pytest
+    with pytest.raises(ValueError):
+        scan_path(str(tmp_path), max_files=0)
