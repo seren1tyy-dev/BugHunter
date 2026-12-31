@@ -1,5 +1,5 @@
-from bughunter.models import Finding, ScanResult
 from bughunter.metrics import summarize_results
+from bughunter.models import Finding, ScanResult
 
 
 def finding(rule: str, severity: str, filename: str = "app.py") -> Finding:
