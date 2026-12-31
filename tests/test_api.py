@@ -17,9 +17,12 @@ def test_scan_endpoint():
         "filename": "test.py", "code": "value = eval(input())"
     })
     assert response.status_code == 200
-    assert response.json()["findings"][0]["rule_id"] == "PY-DYNAMIC-EVAL"
-    assert "ai_explanation" in response.json()["findings"][0]
-    assert response.json()["ml_assessment"] is None
+    data = response.json()
+    assert data["findings"][0]["rule_id"] == "PY-DYNAMIC-EVAL"
+    assert "ai_explanation" in data["findings"][0]
+    assert data["ml_assessment"] is None
+    assert data["summary"]["finding_count"] == 1
+    assert data["summary"]["by_severity"]["high"] == 1
 
 
 def test_scan_rejects_oversized_source():
@@ -34,6 +37,7 @@ def test_path_scan_disabled_without_explicit_root(monkeypatch):
     response = client.post("/api/scan-path", json={"path": "."})
     assert response.status_code == 403
 
+
 def test_path_scan_is_confined_to_configured_root(monkeypatch, tmp_path):
     root = tmp_path / "trusted"
     root.mkdir()
@@ -42,5 +46,7 @@ def test_path_scan_is_confined_to_configured_root(monkeypatch, tmp_path):
     allowed = client.post("/api/scan-path", json={"path": "sample.py"})
     assert allowed.status_code == 200
     assert allowed.json()["finding_count"] == 1
+    assert allowed.json()["summary"]["files_scanned"] == 1
+    assert allowed.json()["summary"]["by_severity"]["high"] == 1
     denied = client.post("/api/scan-path", json={"path": "../outside.py"})
     assert denied.status_code == 403
