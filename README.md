@@ -57,6 +57,8 @@ Exit codes: `0` no finding at or above the selected threshold (or no threshold s
 - `POST /api/scan` — JSON body: `{"code":"...","filename":"example.py"}`
 - `POST /api/scan-path` — disabled unless `BUGHUNTER_SCAN_ROOT` is set to an explicit trusted directory. Relative paths are resolved inside that root; requests outside it are rejected.
 
+Both scan endpoints include a deterministic `summary` object with `files_scanned`, `files_with_findings`, `finding_count`, `by_severity`, and `by_rule` fields.\n\nBoth scan endpoints include a deterministic `summary` object with `files_scanned`, `files_with_findings`, `finding_count`, `by_severity`, and `by_rule` fields.
+
 Start the server on localhost by default:
 
 ```bash
