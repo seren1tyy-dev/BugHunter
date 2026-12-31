@@ -11,6 +11,7 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from bughunter.ai import explain_with_ai
+from bughunter.metrics import summarize_results
 from bughunter.ml import assess_code
 from bughunter.scanner import scan_code, scan_path
 
@@ -66,7 +67,8 @@ async def scan(request: ScanRequest):
         except (ImportError, OSError, ValueError, RuntimeError, TypeError) as exc:
             logger.warning("Local ML assessment unavailable: %s", exc)
     return {"filename": result.filename, "language": result.language,
-            "findings": enriched, "files_scanned": 1, "ml_assessment": ml_assessment}
+            "findings": enriched, "files_scanned": 1,
+            "summary": summarize_results([result]), "ml_assessment": ml_assessment}
 
 
 @app.post("/api/scan-path")
@@ -88,7 +90,8 @@ def scan_local_path(request: PathRequest):
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {"results": [r.model_dump() for r in results],
             "files_scanned": len(results),
-            "finding_count": sum(len(r.findings) for r in results)}
+            "finding_count": sum(len(r.findings) for r in results),
+            "summary": summarize_results(results)}
 
 
 @app.get("/", response_class=HTMLResponse)
