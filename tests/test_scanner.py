@@ -20,6 +20,11 @@ def test_detects_javascript_innerhtml():
     assert any(f.rule_id == "JS-INNERHTML" for f in result.findings)
 
 
+def test_detects_document_write_but_ignores_string_examples():
+    result = scan_code('document.write(userInput);\nconst note = "document.write(example)";', "demo.js")
+    assert [item.rule_id for item in result.findings] == ["JS-DOCUMENT-WRITE"]
+
+
 def test_unsupported_language_returns_no_findings():
     result = scan_code("some random text", "notes.txt")
     assert result.language == "text"
