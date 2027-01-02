@@ -43,6 +43,21 @@ def _python_findings(code: str, filename: str, lines: list[str]) -> list[Finding
                     f"{node.func.id}() executes dynamically supplied Python code.",
                     "Avoid dynamic code execution; use a constrained parser or explicit dispatch.",
                     snippet))
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and node.func.attr in {"run", "Popen", "call", "check_call", "check_output"}):
+                shell_enabled = any(
+                    keyword.arg == "shell"
+                    and isinstance(keyword.value, ast.Constant)
+                    and keyword.value.value is True
+                    for keyword in node.keywords
+                )
+                if shell_enabled:
+                    findings.append(_finding(
+                        "PY-SUBPROCESS-SHELL", "Subprocess invoked with shell=True",
+                        "high", "high", filename, line,
+                        "shell=True passes command text through a system shell and can enable command injection when input is untrusted.",
+                        "Pass an argument list with shell=False and validate any user-controlled arguments.",
+                        snippet))
         if isinstance(node, ast.ExceptHandler) and node.type is None:
             findings.append(_finding(
                 "PY-BARE-EXCEPT", "Bare except clause", "medium", "high", filename, line,
@@ -155,6 +170,9 @@ def scan_code(code: str, filename: str = "snippet.py") -> ScanResult:
             (r"\binnerHTML\s*=", "JS-INNERHTML", "Potential unsafe innerHTML assignment",
              "high", "medium", "Untrusted data assigned to innerHTML can enable DOM XSS.",
              "Use textContent or sanitize with a trusted, maintained sanitizer."),
+            (r"\bdocument\s*\.\s*write(?:ln)?\s*\(", "JS-DOCUMENT-WRITE", "Potential unsafe document.write usage",
+             "high", "medium", "document.write() can inject markup and create DOM-based injection risks when data is untrusted.",
+             "Prefer DOM APIs such as createElement and textContent; validate inserted data."),
             (r"\bdebugger\s*;?", "JS-DEBUGGER", "Debugger statement left in code",
              "low", "high", "A debugger statement may interrupt normal execution.",
              "Remove debugger statements before release."),

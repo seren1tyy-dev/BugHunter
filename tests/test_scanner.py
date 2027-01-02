@@ -20,6 +20,11 @@ def test_detects_javascript_innerhtml():
     assert any(f.rule_id == "JS-INNERHTML" for f in result.findings)
 
 
+def test_detects_document_write_but_ignores_string_examples():
+    result = scan_code('document.write(userInput);\nconst note = "document.write(example)";', "demo.js")
+    assert [item.rule_id for item in result.findings] == ["JS-DOCUMENT-WRITE"]
+
+
 def test_unsupported_language_returns_no_findings():
     result = scan_code("some random text", "notes.txt")
     assert result.language == "text"
@@ -98,4 +103,16 @@ def test_local_ml_assessment_is_disabled_without_model_path(monkeypatch):
 
 def test_javascript_template_strings_do_not_trigger_code_pattern_rules():
     result = scan_code('const example = `node.innerHTML = userInput;`;', "example.js")
+    assert result.findings == []
+
+
+def test_detects_python_subprocess_shell_true():
+    code = "import subprocess\nsubprocess.run('echo ' + user_input, shell=True)\n"
+    result = scan_code(code, "unsafe.py")
+    assert [item.rule_id for item in result.findings] == ["PY-SUBPROCESS-SHELL"]
+
+
+def test_python_subprocess_shell_false_is_not_flagged():
+    code = "import subprocess\nsubprocess.run(['echo', user_input], shell=False)\n"
+    result = scan_code(code, "safe.py")
     assert result.findings == []
