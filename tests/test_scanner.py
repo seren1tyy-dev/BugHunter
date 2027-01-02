@@ -107,12 +107,12 @@ def test_javascript_template_strings_do_not_trigger_code_pattern_rules():
 
 
 def test_detects_python_subprocess_shell_true():
-    code = "import subprocess\\nsubprocess.run('echo ' + user_input, shell=True)\\n"
+    code = "import subprocess\nsubprocess.run('echo ' + user_input, shell=True)\n"
     result = scan_code(code, "unsafe.py")
     assert [item.rule_id for item in result.findings] == ["PY-SUBPROCESS-SHELL"]
 
 
 def test_python_subprocess_shell_false_is_not_flagged():
-    code = "import subprocess\\nsubprocess.run(['echo', user_input], shell=False)\\n"
+    code = "import subprocess\nsubprocess.run(['echo', user_input], shell=False)\n"
     result = scan_code(code, "safe.py")
     assert result.findings == []
