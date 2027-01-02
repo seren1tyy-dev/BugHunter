@@ -43,6 +43,21 @@ def _python_findings(code: str, filename: str, lines: list[str]) -> list[Finding
                     f"{node.func.id}() executes dynamically supplied Python code.",
                     "Avoid dynamic code execution; use a constrained parser or explicit dispatch.",
                     snippet))
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+            if node.func.attr in {"run", "Popen", "call", "check_call", "check_output"}:
+                shell_enabled = any(
+                    keyword.arg == "shell"
+                    and isinstance(keyword.value, ast.Constant)
+                    and keyword.value.value is True
+                    for keyword in node.keywords
+                )
+                if shell_enabled:
+                    findings.append(_finding(
+                        "PY-SUBPROCESS-SHELL", "Subprocess invoked with shell=True",
+                        "high", "high", filename, line,
+                        "shell=True passes command text through a system shell and can enable command injection when input is untrusted.",
+                        "Pass an argument list with shell=False and validate any user-controlled arguments.",
+                        snippet))
         if isinstance(node, ast.ExceptHandler) and node.type is None:
             findings.append(_finding(
                 "PY-BARE-EXCEPT", "Bare except clause", "medium", "high", filename, line,
