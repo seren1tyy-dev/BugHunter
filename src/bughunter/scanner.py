@@ -43,8 +43,8 @@ def _python_findings(code: str, filename: str, lines: list[str]) -> list[Finding
                     f"{node.func.id}() executes dynamically supplied Python code.",
                     "Avoid dynamic code execution; use a constrained parser or explicit dispatch.",
                     snippet))
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
-            if node.func.attr in {"run", "Popen", "call", "check_call", "check_output"}:
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and node.func.attr in {"run", "Popen", "call", "check_call", "check_output"}):
                 shell_enabled = any(
                     keyword.arg == "shell"
                     and isinstance(keyword.value, ast.Constant)
